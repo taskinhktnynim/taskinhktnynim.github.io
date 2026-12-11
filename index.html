@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ana sayfa</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="/static/style.css">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#4338CA"><link rel="icon" href="/static/ikon.svg"><link rel="apple-touch-icon" href="/static/ikon-192.png">
+<script src="/static/anlik.js"></script><script src="/static/ortak.js"></script>
+</head>
+<body class="ev">
+<header><div><nav id="nav"></nav><h1 id="selam">Günaydın</h1><div class="muted" id="tarih"></div></div></header>
+<main>
+  <div class="serit" id="serit" aria-label="Piyasalar"></div>
+  <section class="card">
+    <div class="bolum-bas"><h2>Haberlerin işaret ettiği hisseler <span class="tag">son 2 gün</span></h2></div>
+    <div id="sinyaller"><p class="bos">Yükleniyor…</p></div>
+    <div class="not" id="sinyal-karne"></div>
+  </section>
+  <section class="card">
+    <div class="bolum-bas"><h2>Piyasa özeti <span class="tag" id="ozet-zaman"></span></h2><button id="yenile" type="button" class="ghost">Yenile</button></div>
+    <ul class="ozet-liste" id="ozet"><li class="bos">Yükleniyor…</li></ul>
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <div class="bolum-bas"><h2>Öne çıkan haberler</h2><a href="/haberler">Tümü ›</a></div>
+      <div id="haberler"></div>
+    </section>
+    <div>
+      <section class="card">
+        <div class="bolum-bas"><h2>Pay işlemleri <span class="tag">en yeni</span></h2><a href="/pay-islemleri">Tablo ›</a></div>
+        <div id="geri"></div>
+      </section>
+      <section class="card">
+        <div class="bolum-bas"><h2>Bu hafta en çok önerilenler</h2><a href="/bu-hafta">Listeler ›</a></div>
+        <div id="encok"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer></footer>
+<script>
+const {$, esc, pct, cls, get, once, katPill, haberSatir, etkiBlok, ok, yonCls} = AKT;
+AKT.shell("/");
+const s = new Date().getHours();
+$("selam").textContent = s < 5 ? "İyi geceler" : s < 12 ? "Günaydın" : s < 18 ? "İyi günler" : "İyi akşamlar";
+$("tarih").textContent = new Date().toLocaleDateString("tr-TR", {weekday: "long", day: "numeric", month: "long"});
+const sayi = (v, d) => v == null ? "—" : v.toLocaleString("tr-TR", {minimumFractionDigits: d, maximumFractionDigits: d});
+async function serit() {
+  const p = await get("/api/piyasa");
+  $("serit").innerHTML = p.map(x => `<div class="enst" title="${esc(x.zaman || "")}"><div class="ad">${esc(x.ad)}</div><b>${sayi(x.deger, x.ondalik)}</b>
+    <span class="dg ${x.degisim > 0 ? "yukari" : x.degisim < 0 ? "asagi" : "muted"}">${x.degisim == null ? "—" : (x.degisim > 0 ? "▲ " : x.degisim < 0 ? "▼ " : "") + pct(x.degisim, 2).replace(/^[+−]/, "")}</span></div>`).join("");
+}
+async function ozet() {
+  const o = await get("/api/haber-ozeti");
+  $("ozet-zaman").textContent = o.zaman ? once(o.zaman) + (o.yontem === "llm" ? "" : " · başlıklardan") : "";
+  $("ozet").innerHTML = o.maddeler.length ? o.maddeler.map(m => `<li>${katPill(m.kategori, m.kategori_adi)}<div>${esc(m.metin)}${etkiBlok(m.etkiler, {gerekce: false})}
+      ${m.kaynaklar.length ? `<br><small>${m.kaynaklar.map(k => `<a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.kaynak)}</a>`).join(" · ")}</small>` : ""}</div></li>`).join("")
+    : '<li class="bos">Henüz özet yok.</li>';
+}
+async function sinyaller() {
+  const r = await get("/api/haber-sinyalleri?gun=2");
+  const GUV = {dusuk: "zayıf", orta: "orta", yuksek: "güçlü"};
+  $("sinyaller").innerHTML = r.hisseler.slice(0, 10).map(h => `<details class="sinyal"><summary>
+      <span class="yon ${yonCls(h.yon)}">${ok(h.yon)}</span>
+      <span class="ana"><b>${h.hisse}</b> <span class="muted">${esc(h.haberler[0].gerekce)}</span></span>
+      <span class="say">${h.olumlu ? `<span class="yukari">${h.olumlu}▲</span> ` : ""}${h.olumsuz ? `<span class="asagi">${h.olumsuz}▼</span>` : ""}</span></summary>
+      <ul>${h.haberler.map(x => `<li><span class="${yonCls(x.yon)}">${ok(x.yon)}</span> ${esc(x.gerekce)} <span class="muted">(${GUV[x.guven] || ""})</span><br>
+        <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.baslik)}</a> <span class="muted">· ${esc(x.kaynak)} · ${once(x.zaman)}</span></li>`).join("")}
+      <li><a href="/hisse/${h.hisse}" style="color:var(--accent)">${h.hisse} sayfası ›</a></li></ul></details>`).join("")
+    || '<p class="bos">Son 2 günde hisseye işaret eden haber yok.</p>';
+  const k = await get("/api/haber-sinyal-karnesi?gun=90");
+  $("sinyal-karne").innerHTML = '<a href="/sinyaller">Sinyal karnesi ›</a> ' + esc(k.g1.n >= 10
+    ? `isabet: ertesi gün %${Math.round(k.g1.isabet * 100)}` + (k.g5.n >= 10 ? `, 5 gün %${Math.round(k.g5.isabet * 100)}` : "") : "");
+}
+async function haberler() {
+  let h = (await get("/api/haberler?gun=2&onemli=true")).haberler;
+  if (h.length < 6) h = h.concat((await get("/api/haberler?gun=2")).haberler.filter(x => !h.some(y => y.id === x.id)));
+  $("haberler").innerHTML = h.slice(0, 8).map(x => haberSatir(x, {ozet: false})).join("") || '<p class="bos">Henüz haber yok.</p>';
+  const g = (await get("/api/pay-islemleri?gun=7")).islemler.slice(0, 6);
+  const sn = {geri_alim: "pos", program: "pos", ortak_alim: "pos", ortak_satim: "neg"};
+  const ktl = v => v == null ? "" : v >= 1e6 ? (v / 1e6).toLocaleString("tr-TR", {maximumFractionDigits: 1}) + " mn TL" : Math.round(v / 1e3).toLocaleString("tr-TR") + " bin TL";
+  $("geri").innerHTML = g.length ? `<table class="gunluk"><tbody>${g.map(x => `<tr><td>${x.gun.slice(8, 10)}.${x.gun.slice(5, 7)}</td>
+    <td class="l"><a href="/pay-islemleri?hisse=${x.hisse}"><b>${x.hisse}</b></a></td><td class="l ${sn[x.tur] || "muted"}">${x.tur_adi}</td>
+    <td>${ktl(x.tutar)}</td></tr>`).join("")}</tbody></table>` : '<p class="bos">Son 7 günde pay işlemi yok.</p>';
+}
+async function encok() {
+  const r = await get("/api/bu-hafta");
+  $("encok").innerHTML = (r.en_cok || []).slice(0, 6).map(x => `<a class="satir" href="/hisse/${x.hisse}"><span><b>${x.hisse}</b>
+      <span class="muted"> · ${x.kurum_sayisi} kurum</span></span><span class="${cls(x.getiri)}">${x.getiri == null ? "" : pct(x.getiri)}</span></a>`).join("")
+    || '<p class="bos">Bu hafta ortak öneri yok.</p>';
+}
+$("yenile").onclick = async () => {
+  $("yenile").disabled = true; $("yenile").textContent = "Yenileniyor…";
+  try { await fetch("/api/haberler/yenile?ozet_de=true", {method: "POST"}); await Promise.all([ozet(), haberler(), sinyaller()]); }
+  finally { $("yenile").disabled = false; $("yenile").textContent = "Yenile"; }
+};
+serit().catch(() => $("serit").innerHTML = "");
+ozet().catch(e => $("ozet").innerHTML = `<li class="bos">Yüklenemedi: ${esc(e.message)}</li>`);
+haberler().catch(() => {});
+sinyaller().catch(e => $("sinyaller").innerHTML = `<p class="bos">Yüklenemedi: ${esc(e.message)}</p>`);
+encok().catch(() => $("encok").innerHTML = '<p class="bos">—</p>');
+</script>
+</body>
+</html>

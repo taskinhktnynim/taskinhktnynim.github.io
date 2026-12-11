@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Öneriler</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="/static/style.css">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#4338CA"><link rel="icon" href="/static/ikon.svg"><link rel="apple-touch-icon" href="/static/ikon-192.png">
+<script src="/static/anlik.js"></script><script src="/static/ortak.js"></script>
+</head>
+<body>
+<header>
+  <div><nav id="nav"></nav><h1>Öneriler</h1><div class="muted" id="aralik"></div></div>
+  <div class="controls">
+    <div class="seg" role="tablist"><button data-d="hafta" class="on">Hafta</button><button data-d="ay">Ay</button></div>
+    <select id="donemsec" aria-label="Dönem"></select>
+    <select id="yontem" aria-label="Yöntem"><option value="v1-varsayilan">Varsayılan</option><option value="v1-kurum-kurali">Kurum kuralı</option></select>
+  </div>
+</header>
+<main>
+  <section class="card bistkart">
+    <div class="bistust"><div><span class="muted" id="bistad">BIST100 bu hafta</span><b id="bist"></b></div>
+      <div class="mini" id="mini"></div></div>
+    <div id="bistgrafik"></div>
+  </section>
+  <div id="encok"></div>
+  <section class="card"><h2>Kurumlar</h2><div id="kurumlar"></div></section>
+</main>
+<footer></footer>
+<script>
+const {$, esc, TUR, pts, pct, fiyat, tarih, kisa, cls, get} = AKT;
+AKT.shell("/bu-hafta");
+const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const ayAd = a => { const [y, m] = a.split("-"); return `${AYLAR[+m - 1]} ${y}`; };
+let donem = AKT.qs().get("ay") ? "ay" : "hafta", R = null;
+// ±3 puanda dolan, ortadan iki yana açılan çubuk
+const cubukYatay = (v, olcek = 0.03) => v == null ? '<span class="cb"></span>' :
+  `<span class="cb"><i class="${v >= 0 ? "u" : "d"}" style="${v >= 0 ? "left" : "right"}:50%;width:${Math.min(Math.abs(v) / olcek, 1) * 50}%"></i></span>`;
+const durumIkon = o => o.durum === "hedef" ? '<span class="ik u" title="hedefe ulaştı">◎</span>' : o.durum === "stop" ? '<span class="ik d" title="stop oldu">✕</span>' : "";
+const saat = z => { const d = new Date(z); return `${kisa(z)} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+
+function hisseSatir(o) {
+  return `<div class="hs"><div class="hs-ad"><a href="/hisse/${o.ticker}">${o.ticker}</a>${o.direction === "SAT" ? ' <span class="pill">sat</span>' : ""} ${durumIkon(o)}
+      <div class="tag">${fiyat(o.entry_price)} → ${fiyat(o.exit_price)} · <span class="${cls(o.ret)}">${pct(o.ret)}</span></div></div>
+    ${cubukYatay(o.perf)}<b class="${cls(o.perf)}">${pts(o.perf, 1)}</b></div>`;
+}
+function haberler(k) {
+  if (!k.haberler.length) return '<p class="tag">Bu dönemde bu hisseleri işaret eden haber yok.</p>';
+  return `<ul class="kh">${k.haberler.map(h => `<li>${AKT.etkiCip(h)} <a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.baslik)}</a>
+     <span class="tag">${saat(h.zaman)}${h.fark_5g != null ? ` · 5 gün: <b class="${cls(h.fark_5g * h.yon)}">${h.fark_5g * h.yon > 0 ? "tuttu" : "tutmadı"}</b>` : ""}</span></li>`).join("")}</ul>`;
+}
+function kartIc(k, i) {
+  const ws = k.haftalar;
+  let s = "";
+  if (donem === "ay") {
+    s += `<div class="hb" id="hb${i}"></div>`;
+    s += ws.map(w => `<div class="hft"><div class="hft-ust"><b>${tarih(w.hafta)} haftası</b>
+        <span class="tag">BIST ${pct(w.bist100)} · haftalık ort. fark <b class="${cls(w.ort_fark)}">${pts(w.ort_fark, 1)}</b></span></div>
+        <div class="cipler">${w.oneriler.map(o => `<a class="hc ${o.perf == null ? "" : o.perf >= 0 ? "u" : "d"}" href="/hisse/${o.ticker}" title="${o.ticker}: o hafta endekse göre ${pts(o.perf)} puan">${o.ticker} <small>${pts(o.perf, 1)}</small></a>`).join("")}</div></div>`).join("");
+  } else {
+    const w = ws[0];
+    s += `<div class="kbist">Bu hafta BIST100 <b class="${cls(w.bist100)}">${pct(w.bist100)}</b>; listenin ortalaması endeksin <b class="${cls(w.ort_fark)}">${pts(w.ort_fark, 1)} puan</b> ${w.ort_fark >= 0 ? "önünde" : "gerisinde"}${w.kesin ? "" : " (hafta sürüyor)"}.
+      <span class="tag" style="display:block">Farklar haftalık, puan.</span></div>`;
+    s += [...w.oneriler].sort((a, b) => (b.perf ?? -9) - (a.perf ?? -9)).map(hisseSatir).join("");
+  }
+  s += `<h3>Bu hisseleri etkileyen haberler</h3>${haberler(k)}`;
+  s += `<a class="kl" href="/kurum/${k.slug}?tur=${k.tur}">${esc(k.kurum)} karnesi →</a>`;
+  return s;
+}
+function ciz(r) {
+  R = r;
+  const ay = donem === "ay";
+  $("donemsec").innerHTML = ay ? r.aylar.map(a => `<option value="${a}"${a === r.ay ? " selected" : ""}>${ayAd(a)}</option>`).join("")
+    : r.haftalar.map(w => `<option value="${w}"${w === r.hafta ? " selected" : ""}>${tarih(w)} haftası</option>`).join("");
+  AKT.setQs(ay ? {ay: r.ay, hafta: null} : {ay: null, hafta: r.hafta === r.haftalar[0] ? null : r.hafta});
+  document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", b.dataset.d === donem));
+  $("aralik").textContent = `${tarih(r.baslangic)} – ${tarih(r.bitis)}`;
+  $("bistad").textContent = ay ? `BIST100 · ${ayAd(r.ay)}` : "BIST100 bu hafta";
+  $("bist").className = cls(r.bist100); $("bist").textContent = pct(r.bist100);
+  const K = r.kartlar, gecen = K.filter(k => k.onaylandi && k.ort_fark > 0).length, onayli = K.filter(k => k.onaylandi).length;
+  $("mini").innerHTML = `<span><b>${gecen}/${onayli}</b> kurum endeksi geçti</span><span><b>${K.reduce((a, k) => a + k.oneri_sayisi, 0)}</b> öneri</span>` +
+    (r.onaysiz_liste ? `<a class="pill bad" href="/inceleme">${r.onaysiz_liste} liste onay bekliyor</a>` : "");
+  AKT.cizgi("bistgrafik", r.bist_seri, {h: 120, sifir: true, yfmt: v => pct(v)});
+  $("encok").innerHTML = r.en_cok.length ? `<div class="serit encok"><span class="tag">Ortak öneriler</span>${r.en_cok.map(x =>
+    `<a class="hc ${x.fark == null ? "" : x.fark >= 0 ? "u" : "d"}" href="/hisse/${x.hisse}" title="${esc(x.kurumlar.join(", "))}">${x.hisse} <small>×${x.kurum_sayisi}</small></a>`).join("")}</div>` : "";
+  $("kurumlar").innerHTML = K.length ? K.map((k, i) => `<details class="kk" data-i="${i}"><summary>
+      <div class="kk-ad"><b>${esc(k.kurum)}</b><span class="tag">${TUR[k.tur] || k.tur} · ${k.oneri_sayisi} öneri · ${k.endeksi_gecen}/${k.olculen} geçti${k.haberler.length ? ` · ${k.haberler.length} haber` : ""}</span>
+        ${k.onaylandi ? "" : '<span class="pill bad">onay bekliyor</span>'}</div>
+      ${cubukYatay(k.ort_fark)}<b class="kk-f ${cls(k.ort_fark)}">${pts(k.ort_fark, 1)}</b><span class="ok-ac">›</span></summary>
+      <div class="kk-ic"></div></details>`).join("") : '<p class="muted">Bu dönemde değerlendirilmiş liste yok.</p>';
+  document.querySelectorAll("details.kk").forEach(d => d.addEventListener("toggle", () => {
+    const ic = d.querySelector(".kk-ic"), i = +d.dataset.i, k = R.kartlar[i];
+    if (!d.open || ic.dataset.dolu) return;
+    ic.innerHTML = kartIc(k, i); ic.dataset.dolu = 1;
+    if (donem === "ay") AKT.cubuk("hb" + i, k.haftalar.map(w => ({etiket: kisa(w.hafta), deger: w.ort_fark,
+      tip: `${tarih(w.hafta)} haftası: ${pts(w.ort_fark)} puan (BIST ${pct(w.bist100)})`})), {h: 110});
+  }));
+}
+async function load() {
+  const q = new URLSearchParams({yontem: $("yontem").value, donem});
+  const v = $("donemsec").value, qs = AKT.qs();
+  if (donem === "ay") { const a = v && v.length === 7 ? v : qs.get("ay"); if (a) q.set("ay", a); }
+  else { const h = v && v.length === 10 ? v : qs.get("hafta"); if (h) q.set("hafta", h); }
+  const r = await get("/api/bu-hafta?" + q);
+  if (!r.hafta) { $("kurumlar").innerHTML = '<p class="muted">Henüz değerlendirilmiş liste yok.</p>'; return; }
+  ciz(r);
+}
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { if (donem === b.dataset.d) return; donem = b.dataset.d; $("donemsec").innerHTML = ""; load(); });
+$("donemsec").onchange = load; $("yontem").onchange = load;
+load().catch(e => $("kurumlar").textContent = "Yüklenemedi: " + e.message);
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daha fazla</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="/static/style.css">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#4338CA"><link rel="icon" href="/static/ikon.svg"><link rel="apple-touch-icon" href="/static/ikon-192.png">
+<script src="/static/anlik.js"></script><script src="/static/ortak.js"></script>
+</head>
+<body>
+<header><div><nav id="nav"></nav><h1>Daha fazla</h1></div></header>
+<main>
+  <section class="card daha-liste">
+    <a class="satir" href="/karne"><span>Kurum karnesi</span><span class="ok">›</span></a>
+    <a class="satir" href="/bugun"><span>Günlük sinyaller</span><span class="ok">›</span></a>
+    <a class="satir" href="/hisse"><span>Hisse ara</span><span class="ok">›</span></a>
+    <a class="satir" href="/isi-haritasi"><span>Isı haritası</span><span class="ok">›</span></a>
+    <a class="satir" href="/raporlar"><span>Haftalık raporlar</span><span class="ok">›</span></a>
+    <a class="satir" href="/inceleme"><span>İnceleme kuyruğu <span class="badge kuyruk" hidden></span></span><span class="ok">›</span></a>
+  </section>
+  <section class="card daha-liste">
+    <button class="satir" id="tema2" type="button" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;font:inherit"><span>Koyu / açık tema</span><span class="ok">◐</span></button>
+    <a class="satir" id="cikis2" href="/cikis" hidden><span>Çıkış yap</span><span class="ok">›</span></a>
+  </section>
+  
+</main>
+<footer></footer>
+<script>
+AKT.shell("/daha");
+AKT.$("tema2").onclick = AKT.temaDegistir;
+AKT.get("/api/veri-durumu").then(v => { if (v.giris_korumali) AKT.$("cikis2").hidden = false; });
+</script>
+</body>
+</html>

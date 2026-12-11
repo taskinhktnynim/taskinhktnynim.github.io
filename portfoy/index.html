@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sanal Portföy</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="/static/style.css">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#4338CA"><link rel="icon" href="/static/ikon.svg"><link rel="apple-touch-icon" href="/static/ikon-192.png">
+<script src="/static/anlik.js"></script><script src="/static/ortak.js"></script>
+<style>
+.pf-ust{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.pf-ust .buyuk{font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.pf-kiyas{display:flex;gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}.pf-kiyas b{color:var(--fg);font-size:15px}
+.lej{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}.lej i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+svg .l-pf{fill:none;stroke:var(--accent);stroke-width:2.5}svg .l-bx{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:4 3}
+.plan-ust{font-size:14px;margin:0 0 8px}.plan-ust b{display:block;font-size:16px;margin-bottom:2px}
+.ps{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+.ps .is{flex:0 0 58px;text-align:center;font-size:11.5px;font-weight:700;border-radius:8px;padding:3px 0}
+.is.AL,.is.ARTIR{background:color-mix(in srgb,var(--up) 15%,transparent);color:var(--up)}
+.is.SAT,.is.AZALT{background:color-mix(in srgb,var(--down) 15%,transparent);color:var(--down)}
+.is.TUT{background:var(--bg);color:var(--muted)}
+.ps .ad{flex:1;min-width:0}.ps .ad a{font-weight:650;text-decoration:none}.ps .ad .tag{display:block;white-space:normal}
+.ps .w{text-align:right;font-variant-numeric:tabular-nums;min-width:64px}.ps .w small{display:block;color:var(--muted);font-size:11px}
+.agb{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin-top:4px}.agb i{display:block;height:100%;background:var(--accent)}
+.uyari{font-size:12px;color:var(--muted);text-align:center;margin:6px 0 14px}
+.hero .deg{font-size:34px;font-weight:750;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.hero .alt{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cip2{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:650;padding:4px 10px;border-radius:999px;background:var(--bg);font-variant-numeric:tabular-nums}
+.cip2.u{background:color-mix(in srgb,var(--up) 14%,transparent);color:var(--up)}.cip2.d{background:color-mix(in srgb,var(--down) 14%,transparent);color:var(--down)}
+.cip2 small{font-weight:500;color:var(--muted)}
+.dag{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:center}
+@media (max-width:420px){.dag{grid-template-columns:140px 1fr;gap:12px}}
+.donut text{font-family:inherit}.donut .ic1{font-size:22px;font-weight:750;fill:var(--fg)}.donut .ic2{font-size:11px;fill:var(--muted)}
+.donut path{transition:opacity .15s}.donut:hover path:not(:hover){opacity:.55}
+.lg{list-style:none;margin:0;padding:0;font-size:13.5px}.lg li{display:flex;align-items:center;gap:8px;padding:3px 0}
+.lg i{width:10px;height:10px;border-radius:3px;flex:0 0 auto}.lg b{margin-left:auto;font-variant-numeric:tabular-nums}
+.kz{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13.5px}
+.kz .ad{flex:0 0 58px;font-weight:650}.kz .cb2{flex:1;position:relative;height:14px}
+.kz .cb2::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line)}
+.kz .cb2 i{position:absolute;top:0;bottom:0;border-radius:4px}.kz .v{flex:0 0 92px;text-align:right;font-variant-numeric:tabular-nums}
+.kz .v small{display:block;font-size:11px;color:var(--muted)}
+.pz{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}.pz:first-child{border-top:0}
+.pz .nok{width:8px;align-self:stretch;border-radius:4px;flex:0 0 auto}
+.pz .ad{flex:1;min-width:0}.pz .ad a{font-weight:700;text-decoration:none;font-size:15px}.pz .ad .tag{display:block}
+.pz .sag{text-align:right;font-variant-numeric:tabular-nums}.pz .sag b{display:block}.pz .sag small{font-size:11.5px}
+svg .alan{opacity:.12;fill:var(--accent)}
+.sekme{display:flex;justify-content:center;margin:0 auto 12px}.sekme .seg button{padding:7px 16px;font-size:14px}
+.hk{padding:14px 16px}.hk-ust{display:flex;align-items:flex-start;gap:10px}
+.hk-ust .ad{flex:1;min-width:0}.hk-ust .ad a{font-weight:750;font-size:17px;text-decoration:none}.hk-ust .ad .tag{display:block}
+.hk-ust .fy{text-align:right;font-variant-numeric:tabular-nums}.hk-ust .fy b{font-size:17px;display:block}
+.yon{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;padding:5px 11px;border-radius:999px;margin:10px 0 6px}
+.yon.yukari{background:color-mix(in srgb,var(--up) 15%,transparent);color:var(--up)}
+.yon.asagi{background:color-mix(in srgb,var(--down) 15%,transparent);color:var(--down)}
+.yon.yatay{background:var(--bg);color:var(--muted)}.yon small{font-weight:500;opacity:.85}
+.hk .bas{font-weight:650;font-size:15px;line-height:1.35;margin:2px 0 4px}.hk .yz{font-size:14px;line-height:1.5;margin:0}
+.hk .izle{font-size:13px;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg)}
+.hk .mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.oy{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--bg);margin-top:4px}.oy i{display:block;height:100%}
+.hk .alt2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;font-size:12.5px}
+.hk .hb{font-size:12.5px;margin-top:8px}.hk .hb div{padding:3px 0;border-top:1px dashed var(--line)}
+.hk .sil{border:0;background:none;color:var(--muted);font-size:18px;padding:0 2px;cursor:pointer}
+.ekle-f{display:flex;gap:6px;flex-wrap:wrap}.ekle-f input{flex:1 1 80px;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.ekle-f input.k{flex:1.2 1 90px;text-transform:uppercase}.ekle-f button{padding:9px 14px;border-radius:10px}
+.bsk{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}.bsk-ust{display:flex;justify-content:space-between;font-size:13px}
+.bsk-c{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin:8px 0 2px}
+.bsk-b{flex:1;position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--down) 55%,transparent),var(--line) 50%,color-mix(in srgb,var(--up) 55%,transparent))}
+.bsk-b i{position:absolute;top:-3px;width:12px;height:14px;border-radius:4px;border:2px solid var(--card)}
+.bsk .mini{margin-top:6px}
+svg .l-mal{stroke:var(--warn,#c98a00);stroke-width:1.2;stroke-dasharray:3 3}
+</style>
+</head>
+<body>
+<header><div><nav id="nav"></nav><h1>Portföyler</h1><div class="muted" id="alt"></div></div></header>
+<main>
+  <div class="sekme"><div class="seg" role="tablist" id="sekmeler"><button data-s="ana" class="on">Ana</button><button data-s="kesif">Keşif</button><button data-s="hisselerim">Hisselerim</button></div></div>
+  <div id="pf-gorunum">
+  <section class="card hero">
+    <span class="muted" id="altbaslik">Portföy değeri</span><div class="deg" id="toplam">—</div>
+    <div class="alt" id="cipler"></div>
+  </section>
+  <section class="card"><h2>Dağılım</h2><div class="dag"><div id="donut"></div><ul class="lg" id="lejant"></ul></div></section>
+  <section class="card"><h2>Performans <span class="tag">başlangıçtan beri</span></h2><div id="grafik"></div>
+    <div class="lej"><span><i style="background:var(--accent)"></i>Portföy</span><span><i style="background:var(--muted)"></i>BIST100</span></div></section>
+  <section class="card"><h2>Hisse bazında kâr / zarar</h2><div id="kzcubuk"></div></section>
+  <section class="card" id="plan"></section>
+  <section class="card"><h2>Pozisyonlar</h2><div id="poz"></div></section>
+  <section class="card"><details class="kirilim"><summary>İşlem geçmişi</summary><div id="islem"></div></details>
+    <details class="kirilim"><summary>Geçmiş kararlar</summary><div id="kararlar"></div></details></section>
+  <p class="uyari">Gerçek para değildir; işlemler komisyonsuz varsayılır. Yatırım tavsiyesi değildir.</p>
+  </div>
+  <div id="hs-gorunum" hidden>
+    <section class="card"><h2>Hisselerim</h2>
+      <form class="ekle-f" id="ekle"><input class="k" name="hisse" placeholder="Kod" required maxlength="6">
+        <input name="adet" inputmode="decimal" placeholder="Adet"><input name="maliyet" inputmode="decimal" placeholder="Maliyet">
+        <button class="btn-primary">Ekle</button></form>
+      <div class="tag" id="hs-durum" style="margin-top:8px"></div></section>
+    <div id="hs-liste"></div>
+    <p class="uyari">Yorumlar kurum listeleri, haber sinyalleri ve fiyattan üretilir; yatırım tavsiyesi değildir.</p>
+  </div>
+</main>
+<footer></footer>
+<script>
+AKT.shell("/portfoy");
+const {$, esc, pct, pts, cls, tarih, kisa, fiyat} = AKT;
+const tl = (v, d = 0) => v == null ? "—" : v.toLocaleString("tr-TR", {minimumFractionDigits: d, maximumFractionDigits: d}) + " TL";
+const tlI = v => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString("tr-TR", {maximumFractionDigits: 0}) + " TL";
+const RENK = ["#4338CA", "#7C74E6", "#0F9D6B", "#E8A33D", "#2F8FD8", "#B65FCF", "#D9704A", "#5D6470"], NAKIT = "#B8BDC7";
+const ISLEM = {AL: "AL", ARTIR: "ARTIR", AZALT: "AZALT", SAT: "SAT", TUT: "TUT", "": "HEDEF"};
+const yc = v => v == null ? "" : v >= 0 ? "u" : "d";
+
+function donut(dilimler, merkez1, merkez2) {
+  const R = 80, r = 54, C = 90, top = dilimler.reduce((a, d) => a + d.v, 0) || 1;
+  let a0 = -Math.PI / 2, s = "";
+  dilimler.forEach(d => {
+    const a1 = a0 + d.v / top * Math.PI * 2, buyuk = a1 - a0 > Math.PI ? 1 : 0, p = (rad, a) => `${C + rad * Math.cos(a)},${C + rad * Math.sin(a)}`;
+    if (d.v / top > 0.9999) s += `<circle cx="${C}" cy="${C}" r="${(R + r) / 2}" fill="none" stroke="${d.renk}" stroke-width="${R - r}"><title>${esc(d.ad)} %${(d.v / top * 100).toFixed(1)}</title></circle>`;
+    else s += `<path d="M${p(R, a0)} A${R},${R} 0 ${buyuk} 1 ${p(R, a1)} L${p(r, a1)} A${r},${r} 0 ${buyuk} 0 ${p(r, a0)}Z" fill="${d.renk}" stroke="var(--card)" stroke-width="2"><title>${esc(d.ad)} %${(d.v / top * 100).toFixed(1)}</title></path>`;
+    a0 = a1;
+  });
+  return `<svg class="donut" viewBox="0 0 180 180" width="100%" style="max-width:180px">${s}<text x="90" y="88" text-anchor="middle" class="ic1">${merkez1}</text><text x="90" y="106" text-anchor="middle" class="ic2">${merkez2}</text></svg>`;
+}
+function grafik(seri) {
+  const el = $("grafik");
+  if (seri.length < 2) { el.innerHTML = '<p class="tag">Grafik ikinci işlem gününden itibaren oluşur.</p>'; return; }
+  const W = Math.max(el.clientWidth || 600, 280), H = 170, pl = 46, pr = 8, pt = 10, pb = 20;
+  const ys = seri.flatMap(p => [p.portfoy, p.bist100]).filter(v => v != null).concat([0]);
+  let lo = Math.min(...ys), hi = Math.max(...ys); const pad = (hi - lo) * 0.12 || 0.005; lo -= pad; hi += pad;
+  const x = i => pl + i * (W - pl - pr) / (seri.length - 1), y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+  const yol = k => seri.map((p, i) => p[k] == null ? "" : `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join("");
+  let s = [lo, 0, hi].map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" class="${Math.abs(v) < 1e-12 ? "axis" : "grid"}"/><text x="${pl - 6}" y="${y(v) + 4}" class="tick" text-anchor="end">${pct(v)}</text>`).join("");
+  [0, seri.length - 1].forEach(i => s += `<text x="${x(i)}" y="${H - 5}" class="tick" text-anchor="${i ? "end" : "start"}">${kisa(seri[i].gun)}</text>`);
+  const alan = yol("portfoy") + `L${x(seri.length - 1)},${y(0)}L${x(0)},${y(0)}Z`;
+  const son = seri[seri.length - 1];
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">${s}<path d="${alan}" class="alan"/><path d="${yol("bist100")}" class="l-bx"/><path d="${yol("portfoy")}" class="l-pf"/>
+    <circle cx="${x(seri.length - 1)}" cy="${y(son.portfoy)}" r="4" fill="var(--accent)"/></svg>`;
+}
+function kzCubuk(poz) {
+  if (!poz.length) { $("kzcubuk").innerHTML = '<p class="tag">Pozisyon yok.</p>'; return; }
+  const m = Math.max(1, ...poz.map(p => Math.abs(p.kz_tl)));
+  $("kzcubuk").innerHTML = [...poz].sort((a, b) => b.kz_tl - a.kz_tl).map(p => {
+    const w = Math.abs(p.kz_tl) / m * 50, u = p.kz_tl >= 0;
+    return `<div class="kz"><span class="ad">${p.hisse}</span><span class="cb2"><i style="${u ? "left" : "right"}:50%;width:${w}%;background:var(${u ? "--up" : "--down"})"></i></span>
+      <span class="v"><b class="${cls(p.kz_tl)}">${tlI(p.kz_tl)}</b><small>${pct(p.kz)}</small></span></div>`;
+  }).join("");
+}
+async function portfoyYukle(pid) {
+  const r = await AKT.get("/api/portfoy?p=" + pid);
+
+  const renk = {}; r.pozisyonlar.forEach((p, i) => renk[p.hisse] = RENK[i % RENK.length]);
+  $("toplam").textContent = tl(r.toplam);
+  if (r.baslangic_gunu) $("altbaslik").textContent = `Portföy değeri · ${tarih(r.baslangic_gunu)}'ten beri`;
+  const kzTl = r.toplam - r.baslangic_tl, fark = r.bist100_getiri == null ? null : r.getiri - r.bist100_getiri;
+  $("cipler").innerHTML = `<span class="cip2 ${yc(kzTl)}">${tlI(kzTl)} <small>(${pct(r.getiri)})</small></span>` +
+    (r.gunluk != null ? `<span class="cip2 ${yc(r.gunluk)}">Bugün ${pct(r.gunluk)}</span>` : "") +
+    (r.bist100_getiri != null ? `<span class="cip2">BIST100 ${pct(r.bist100_getiri)} <small>(başlangıçtan beri)</small></span>` : "") +
+    (fark == null ? "" : Math.abs(fark) < 0.0005 ? `<span class="cip2">Endeksle başa baş</span>` :
+      `<span class="cip2 ${yc(fark)}">${fark > 0 ? "Endeksin önünde" : "Endeksin gerisinde"} ${pts(Math.abs(fark), 1)} puan <small>(başlangıçtan beri)</small></span>`);
+  const dil = r.pozisyonlar.map(p => ({ad: p.hisse, v: p.deger, renk: renk[p.hisse]})).concat(r.nakit > 1 ? [{ad: "Nakit", v: r.nakit, renk: NAKIT}] : []);
+  const hisseOran = r.hisse_degeri / r.toplam;
+  $("donut").innerHTML = donut(dil, `%${Math.round(hisseOran * 100)}`, r.pozisyonlar.length ? `${r.pozisyonlar.length} hissede` : "nakitte");
+  $("lejant").innerHTML = dil.map(d => `<li><i style="background:${d.renk}"></i>${d.ad === "Nakit" ? "Nakit" : `<a href="/hisse/${d.ad}">${d.ad}</a>`}<b>%${(d.v / r.toplam * 100).toFixed(1)}</b></li>`).join("");
+  grafik(r.seri);
+  kzCubuk(r.pozisyonlar);
+  const k = r.karar;
+  if (!k) $("plan").innerHTML = '<h2>Yarın için plan</h2><p class="muted">Karar 19:30\'da.</p>';
+  else {
+    const bekliyor = k.durum === "bekliyor";
+    const nakit = 1 - k.plan.reduce((a, p) => a + (p.hedef || 0), 0);
+    $("plan").innerHTML = `<h2>${bekliyor ? `${tarih(k.uygulama_gunu)} açılışı için plan` : `Son karar · ${tarih(k.uygulama_gunu)} uygulandı`}</h2>
+      <div class="plan-ust"><b>${esc(k.ozet || "")}</b><span class="muted">${esc(k.gorus || "")}</span></div>` +
+      (k.plan.length ? k.plan.map(p => `<div class="ps"><span class="is ${p.islem}">${ISLEM[p.islem] ?? p.islem}</span>
+        <div class="ad"><a href="/hisse/${p.hisse}">${p.hisse}</a><span class="tag">${esc(p.gerekce || "")}</span></div>
+        <div class="w"><b>%${Math.round((p.hedef || 0) * 100)}</b>${p.simdi != null ? `<small>şimdi %${Math.round(p.simdi * 100)}</small>` : ""}</div></div>`).join("")
+        : '<p class="muted">Tamamen nakitte kalıyor.</p>') +
+      `<div class="ps"><span class="is TUT">NAKİT</span><div class="ad"></div><div class="w"><b>%${Math.round(Math.max(nakit, 0) * 100)}</b></div></div>`;
+  }
+  $("poz").innerHTML = r.pozisyonlar.length ? r.pozisyonlar.map(p => `<div class="pz"><span class="nok" style="background:${renk[p.hisse]}"></span>
+      <div class="ad"><a href="/hisse/${p.hisse}">${p.hisse}</a><span class="tag">${p.adet} adet · ${fiyat(p.maliyet)} → ${fiyat(p.son)}${p.gunluk != null ? ` · bugün <b class="${cls(p.gunluk)}">${pct(p.gunluk)}</b>` : ""}</span>
+      <div class="agb"><i style="width:${p.agirlik * 100}%;background:${renk[p.hisse]}"></i></div></div>
+      <div class="sag"><b>${tl(p.deger)}</b><small class="${cls(p.kz)}">${tlI(p.kz_tl)} · ${pct(p.kz)}</small></div></div>`).join("")
+    : '<p class="muted">Pozisyon yok; portföy nakitte.</p>';
+  $("islem").innerHTML = r.islemler.length ? r.islemler.map(i => `<div class="ps"><span class="is ${i.adet > 0 ? "AL" : "SAT"}">${i.adet > 0 ? "ALIŞ" : "SATIŞ"}</span>
+      <div class="ad"><a href="/hisse/${i.hisse}">${i.hisse}</a><span class="tag">${tarih(i.gun)} · ${Math.abs(i.adet)} adet × ${fiyat(i.fiyat)}</span></div>
+      <div class="w">${tl(Math.abs(i.tutar))}</div></div>`).join("") : '<p class="tag">Henüz işlem yok.</p>';
+  $("kararlar").innerHTML = r.kararlar.map(k => `<div class="ps"><div class="ad"><b>${tarih(k.uygulama_gunu)}</b> <span class="pill">${k.durum}</span>
+      <span class="tag">${esc(k.ozet || "")}</span><span class="tag">${k.hedefler.map(h => `${h.hisse} %${Math.round(h.agirlik * 100)}`).join(", ") || "tamamen nakit"}</span></div></div>`).join("") || '<p class="tag">Henüz karar yok.</p>';
+}
+
+const YON = {yukari: ["↑", "Yukarı"], yatay: ["→", "Yatay"], asagi: ["↓", "Aşağı"]};
+const GUV = {dusuk: "düşük güven", orta: "orta güven", yuksek: "yüksek güven"};
+function spark(seri, maliyet) {
+  if (seri.length < 2) return "";
+  const W = 300, H = 56, v = seri.map(p => p.kapanis).concat(maliyet ? [maliyet] : []);
+  const lo = Math.min(...v), hi = Math.max(...v), y = z => 4 + (hi - z) / ((hi - lo) || 1) * (H - 8), x = i => i * W / (seri.length - 1);
+  const d = seri.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.kapanis).toFixed(1)}`).join("");
+  const up = seri[seri.length - 1].kapanis >= seri[0].kapanis;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none">` +
+    (maliyet ? `<line x1="0" x2="${W}" y1="${y(maliyet)}" y2="${y(maliyet)}" class="l-mal"><title>Maliyetin ${fiyat(maliyet)}</title></line>` : "") +
+    `<path d="${d}" fill="none" stroke="var(${up ? "--up" : "--down"})" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function hisseKart(h) {
+  const y = h.yorum, yn = y ? YON[y.yon] : null, n = h.oneri_al + h.oneri_sat;
+  return `<section class="card hk"><div class="hk-ust"><div class="ad"><a href="/hisse/${h.hisse}">${h.hisse}</a><span class="tag">${esc(h.ad || "")}${h.adet ? ` · ${h.adet} adet` : ""}${h.maliyet ? ` · maliyet ${fiyat(h.maliyet)}` : ""}</span></div>
+    <div class="fy"><b>${h.son != null ? fiyat(h.son) : "—"}</b>${h.kz != null ? `<small class="${cls(h.kz)}">${h.kz_tl != null ? tlI(h.kz_tl) + " · " : ""}${pct(h.kz)}</small>` : ""}</div>
+    <button class="sil" data-h="${h.hisse}" title="Listeden çıkar">×</button></div>
+    ${y ? `<span class="yon ${y.yon}">${yn[0]} ${yn[1]} <small>· ${GUV[y.guven] || ""} · ${kisa(y.zaman)}</small></span>
+      <div class="bas">${esc(y.baslik || "")}</div><p class="yz">${esc(y.yorum || "")}</p>${y.izle ? `<div class="izle"><b>İzle:</b> ${esc(y.izle)}</div>` : ""}`
+      : '<p class="tag" style="margin:10px 0">Yorum 19:50\'de.</p>'}
+    <div class="mini"><span class="cip2 ${yc(h.g1)}">1G ${pct(h.g1)}</span><span class="cip2 ${yc(h.g5)}">1H ${pct(h.g5)}</span><span class="cip2 ${yc(h.g20)}">1A ${pct(h.g20)}</span></div>
+    <div style="margin-top:8px">${spark(h.seri, h.maliyet)}</div>
+    ${baskiBlok(h.baski)}
+    <div class="alt2"><div><span class="muted">Son 8 haftada kurumlar</span><div><b class="pos">${h.oneri_al} AL</b> · <b class="neg">${h.oneri_sat} SAT</b></div>
+      ${n ? `<div class="oy"><i style="width:${h.oneri_al / n * 100}%;background:var(--up)"></i><i style="width:${h.oneri_sat / n * 100}%;background:var(--down)"></i></div>` : ""}</div>
+      <div><span class="muted">Son öneren</span><div>${h.oneriler.length ? h.oneriler.slice(0, 3).map(o => `${esc(o.kurum)} <span class="${o.yon === "AL" ? "pos" : "neg"}">${o.yon}</span> ${kisa(o.gun)}`).join("<br>") : "—"}</div></div></div>
+    ${h.haberler.length ? `<div class="hb"><span class="muted">Haber sinyalleri</span>${h.haberler.slice(0, 3).map(x => `<div><b class="${x.yon > 0 ? "pos" : x.yon < 0 ? "neg" : ""}">${x.yon > 0 ? "↑" : x.yon < 0 ? "↓" : "→"}</b> ${esc(x.neden || x.baslik)}</div>`).join("")}</div>` : ""}
+  </section>`;
+}
+function baskiBlok(b) {
+  if (!b) return "";
+  const x = (b.skor + 100) / 2, renk = b.skor >= 25 ? "var(--up)" : b.skor <= -25 ? "var(--down)" : "var(--muted)";
+  const ek = [];
+  if (b.seri) ek.push(`<span class="cip2 ${b.seri > 0 ? "u" : "d"}">${Math.abs(b.seri)} gün ${b.seri > 0 ? "tavan" : "taban"}</span>`);
+  if (b.hacim_kat != null) ek.push(`<span class="cip2${b.hacim_kat >= 1.5 ? " u" : ""}">Hacim ${String(b.hacim_kat.toFixed(1)).replace(".", ",")}×</span>`);
+  ek.push(`<span class="cip2">Yükselen günlerde hacim %${Math.round(b.yukari_hacim * 100)}</span>`);
+  return `<div class="bsk"><div class="bsk-ust"><span class="muted">Alım-satım baskısı</span><b style="color:${renk}">${b.etiket}</b></div>
+    <div class="bsk-c"><span>Satıcı</span><div class="bsk-b"><i style="left:calc(${x}% - 6px);background:${renk}"></i></div><span>Alıcı</span></div>
+    <div class="mini">${ek.join("")}</div><span class="tag">${kisa(b.gun)}</span></div>`;
+}
+let hsZaman = null;
+async function hisselerimYukle() {
+  const r = await AKT.get("/api/hisselerim");
+  $("hs-liste").innerHTML = r.hisseler.length ? r.hisseler.map(hisseKart).join("") : '<section class="card"><p class="muted">Liste boş.</p></section>';
+  $("hs-durum").innerHTML = r.yorum_suruyor ? "Yorumlar hazırlanıyor…" : r.yorum_hata ? "Yorum alınamadı: " + esc(r.yorum_hata) :
+    '<a href="#" id="yenile">Yorumları şimdi yenile</a>';
+  if ($("yenile")) $("yenile").onclick = async e => { e.preventDefault(); await fetch("/api/hisselerim/yorumla", {method: "POST"}); hisselerimYukle(); };
+  document.querySelectorAll("#hs-liste .sil").forEach(b => b.onclick = async () => {
+    if (!confirm(b.dataset.h + " listeden çıkarılsın mı?")) return;
+    await fetch("/api/hisselerim/" + b.dataset.h, {method: "DELETE"}); hisselerimYukle();
+  });
+  clearTimeout(hsZaman);
+  if (r.yorum_suruyor) hsZaman = setTimeout(hisselerimYukle, 5000);
+}
+$("ekle").onsubmit = async e => {
+  e.preventDefault();
+  const f = new FormData(e.target), sayi = k => { const v = (f.get(k) || "").trim().replace(",", "."); return v === "" ? null : Number(v); };
+  $("hs-durum").textContent = "Ekleniyor…";
+  const r = await fetch("/api/hisselerim", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({hisse: f.get("hisse"), adet: sayi("adet"), maliyet: sayi("maliyet")})});
+  if (!r.ok) { $("hs-durum").textContent = "Eklenemedi: " + ((await r.json().catch(() => ({}))).detail || r.status); return; }
+  e.target.reset(); hisselerimYukle();
+};
+function sec(s) {
+  document.querySelectorAll("#sekmeler button").forEach(b => b.classList.toggle("on", b.dataset.s === s));
+  $("pf-gorunum").hidden = s === "hisselerim"; $("hs-gorunum").hidden = s !== "hisselerim";
+  try { localStorage.setItem("portfoy-sekme", s); } catch (e) {}
+  history.replaceState(null, "", "#" + s);
+  (s === "hisselerim" ? hisselerimYukle() : portfoyYukle(s)).catch(e => $(s === "hisselerim" ? "hs-durum" : "plan").textContent = "Yüklenemedi: " + e.message);
+}
+document.querySelectorAll("#sekmeler button").forEach(b => b.onclick = () => sec(b.dataset.s));
+let ilkSekme = location.hash.slice(1);
+try { ilkSekme = ilkSekme || localStorage.getItem("portfoy-sekme"); } catch (e) {}
+sec(["ana", "kesif", "hisselerim"].includes(ilkSekme) ? ilkSekme : "ana");
+</script>
+</body>
+</html>

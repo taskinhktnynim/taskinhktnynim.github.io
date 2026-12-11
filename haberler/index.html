@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Haberler</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="/static/style.css">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#4338CA"><link rel="icon" href="/static/ikon.svg"><link rel="apple-touch-icon" href="/static/ikon-192.png">
+<script src="/static/anlik.js"></script><script src="/static/ortak.js"></script>
+</head>
+<body>
+<header>
+  <div><nav id="nav"></nav><h1>Haberler</h1></div>
+  <div class="controls"><button id="yenile" type="button" class="ghost">Yenile</button></div>
+</header>
+<main>
+  <section class="card">
+    <div class="cipler" id="cipler" role="tablist"></div>
+    <input class="ara" id="ara" type="search" placeholder="Haberlerde ara (ör. faiz, THYAO, Fed)" aria-label="Haberlerde ara">
+    <div id="liste"><p class="bos">Yükleniyor…</p></div>
+  </section>
+</main>
+<footer></footer>
+<script>
+const {$, esc, get, haberSatir, qs, setQs} = AKT;
+AKT.shell("/haberler");
+const CIP = [["", "Tümü"], ["sinyal", "Hisse sinyali"], ["onemli", "Önemli"], ["geri_alim", "Pay işlemleri ›"], ["sirket", "BIST şirketleri"], ["tr", "Türkiye"],
+  ["abd", "ABD"], ["kuresel", "Küresel"]];
+if (qs().get("kategori") === "geri_alim") location.replace("/pay-islemleri");
+let secili = qs().get("kategori") || (qs().get("onemli") ? "onemli" : qs().get("tumu") ? "" : "sinyal"), zaman;
+function cipler() {
+  $("cipler").innerHTML = CIP.map(([k, t]) => `<button type="button" role="tab" class="cip${k === secili ? " on" : ""}" aria-selected="${k === secili}" data-k="${k}">${t}</button>`).join("");
+  $("cipler").querySelectorAll(".cip").forEach(b => b.onclick = () => { if (b.dataset.k === "geri_alim") { location.href = "/pay-islemleri"; return; } secili = b.dataset.k; setQs({kategori: secili && !["onemli", "sinyal"].includes(secili) ? secili : null, onemli: secili === "onemli" ? 1 : null, tumu: secili === "" ? 1 : null}); cipler(); yukle(); });
+}
+const gunAdi = s => { const d = new Date(String(s).slice(0, 10)), b = new Date(); b.setHours(0, 0, 0, 0);
+  const f = Math.round((b - d) / 864e5); return f <= 0 ? "Bugün" : f === 1 ? "Dün" : d.toLocaleDateString("tr-TR", {weekday: "long", day: "numeric", month: "long"}); };
+async function yukle() {
+  const q = new URLSearchParams({gun: secili === "geri_alim" ? 30 : 4});
+  if (secili === "onemli") q.set("onemli", "true"); else if (secili === "sinyal") q.set("sinyalli", "true"); else if (secili) q.set("kategori", secili);
+  if ($("ara").value.trim()) { q.set("ara", $("ara").value.trim()); q.set("gun", 30); }
+  const h = (await get("/api/haberler?" + q)).haberler;
+  let son = "", html = "";
+  for (const x of h) { const g = gunAdi(x.zaman); if (g !== son) { html += `<div class="gun-baslik">${esc(g)}</div>`; son = g; } html += haberSatir(x); }
+  $("liste").innerHTML = html || '<p class="bos">Bu seçimde haber yok.</p>';
+}
+$("ara").oninput = () => { clearTimeout(zaman); zaman = setTimeout(yukle, 300); };
+$("yenile").onclick = async () => {
+  $("yenile").disabled = true; $("yenile").textContent = "Yenileniyor…";
+  try { const r = await (await fetch("/api/haberler/yenile", {method: "POST"})).json(); await yukle();
+    $("yenile").textContent = r.yeni ? `${r.yeni} yeni haber` : "Yeni haber yok"; setTimeout(() => $("yenile").textContent = "Yenile", 2500); }
+  catch (e) { $("yenile").textContent = "Yenile"; } finally { $("yenile").disabled = false; }
+};
+cipler(); yukle().catch(e => $("liste").innerHTML = `<p class="bos">Yüklenemedi: ${esc(e.message)}</p>`);
+</script>
+</body>
+</html>
