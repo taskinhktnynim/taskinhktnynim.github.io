@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sinyal karnesi</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="/static/style.css">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#4338CA"><link rel="icon" href="/static/ikon.svg"><link rel="apple-touch-icon" href="/static/ikon-192.png">
+<script src="/static/anlik.js"></script><script src="/static/ortak.js"></script>
+</head>
+<body>
+<header><div><nav id="nav"></nav><h1 id="baslik">Sinyal karnesi</h1>
+  <div class="muted" id="alt">Fark: BIST100'e göre, sinyal gününden beri</div></div></header>
+<main id="ana"><p class="bos">Yükleniyor…</p></main>
+<footer></footer>
+<script>
+const {$, esc, pct, pts, tarih, kisa, once, get, katPill, cizgi, qs, setQs} = AKT;
+AKT.shell("/sinyaller");
+const ok = y => y > 0 ? "▲" : "▼", yc = y => y > 0 ? "yukari" : "asagi";
+const GUV = {dusuk: "zayıf", orta: "orta", yuksek: "güçlü"};
+const DURUM = {tuttu: ["✓", "tuttu", "pos"], tutmadi: ["✗", "tutmadı", "neg"], gecici: ["…", "geçici", "muted"], bekliyor: ["·", "bekliyor", "muted"]};
+function rozet(etiket, r) {
+  const [i, t, c] = DURUM[r.durum];
+  if (r.durum === "bekliyor") return `<span class="rozet bekliyor">${etiket} <span class="muted">bekliyor</span></span>`;
+  return `<span class="rozet ${r.durum}" title="${t}">${etiket} <b class="${c}">${i}</b>${r.fark != null ? ` <span class="${c}">${pts(r.fark, 1)}</span>` : ""}</span>`;
+}
+const yuzde = o => o.isabet == null ? `<span class="muted">${o.n ? o.n + " ölçüm" : "—"}</span>` : `<b>%${Math.round(o.isabet * 100)}</b> <span class="muted">(${o.tuttu}/${o.n})</span>`;
+const yol = location.pathname.split("/").filter(Boolean);   // ["sinyaller", "haber"|"hisse", id]
+
+// ---------- Liste: özet + habere göre / hisseye göre ----------
+async function liste() {
+  let gor = qs().get("gor") || "haber";
+  $("ana").innerHTML = `<section class="card" id="ozet"><p class="bos">Yükleniyor…</p></section>
+    <section class="card"><div class="cipler" id="gor"></div><div id="icerik"><p class="bos">Yükleniyor…</p></div></section>`;
+  const ciz = () => { $("gor").innerHTML = [["haber", "Habere göre"], ["hisse", "Hisseye göre"]].map(([k, t]) =>
+      `<button type="button" class="cip${k === gor ? " on" : ""}" data-k="${k}">${t}</button>`).join("");
+    $("gor").querySelectorAll(".cip").forEach(b => b.onclick = () => { gor = b.dataset.k; setQs({gor: gor === "haber" ? null : gor}); ciz(); icerik(); }); };
+  async function icerik() {
+    $("icerik").innerHTML = '<p class="bos">Yükleniyor…</p>';
+    if (gor === "haber") {
+      const r = await get("/api/sinyal-karnesi/haberler?gun=90");
+      $("icerik").innerHTML = r.haberler.map(h => `<a class="kh" href="/sinyaller/haber/${h.id}">
+          <div class="ust">${katPill(h.kategori, h.kategori_adi)}<span class="muted">${esc(h.kaynak)} · ${once(h.zaman)}</span>
+            <span class="sayim">${h.sayim.tuttu ? `<b class="pos">${h.sayim.tuttu}✓</b>` : ""}${h.sayim.tutmadi ? `<b class="neg">${h.sayim.tutmadi}✗</b>` : ""}${h.sayim.bekliyor + h.sayim.gecici ? `<span class="muted">${h.sayim.bekliyor + h.sayim.gecici} bekliyor</span>` : ""}</span></div>
+          <div class="hb">${esc(h.baslik)}</div>
+          <div class="kodlar">${h.sinyaller.map(x => `<span class="etki ${yc(x.yon)}"><b>${ok(x.yon)}</b> ${x.hisse}${x.g5.durum !== "bekliyor" ? " " + DURUM[x.g5.durum][0] : x.g1.durum !== "bekliyor" ? " " + DURUM[x.g1.durum][0] : ""}</span>`).join("")}</div>
+        </a>`).join("") || '<p class="bos">Son 90 günde hisse sinyali veren haber yok.</p>';
+    } else {
+      const r = await get("/api/sinyal-karnesi/hisseler?gun=30");
+      $("icerik").innerHTML = '<p class="tag" style="margin:0 0 8px">Son 30 gün</p>' +
+        r.hisseler.map(h => `<a class="satir" href="/sinyaller/hisse/${h.hisse}"><span><b>${h.hisse}</b>
+          <b class="${h.skor > 0 ? "pos" : h.skor < 0 ? "neg" : ""}" title="Zamanla azalan ağırlıklı net yön"> ${h.skor > 0 ? "+" : ""}${String(h.skor.toFixed(1)).replace(".", ",")}</b>
+          <span class="muted"> · ${h.n} sinyal (${h.olumlu ? `<span class="yukari">${h.olumlu}▲</span>` : ""}${h.olumlu && h.olumsuz ? " " : ""}${h.olumsuz ? `<span class="asagi">${h.olumsuz}▼</span>` : ""}) · ${AKT.kisa(h.ilk)}${AKT.kisa(h.ilk) !== AKT.kisa(h.son) ? "–" + AKT.kisa(h.son) : ""}</span></span>
+          <span>${h.tuttu ? `<b class="pos">${h.tuttu}✓</b> ` : ""}${h.tutmadi ? `<b class="neg">${h.tutmadi}✗</b> ` : ""}${h.bekliyor ? `<span class="muted">${h.bekliyor} bekliyor</span>` : ""} ›</span></a>`).join("")
+        || '<p class="bos">Son 30 günde hisse sinyali yok.</p>';
+    }
+  }
+  ciz(); icerik().catch(e => $("icerik").innerHTML = `<p class="bos">Yüklenemedi: ${esc(e.message)}</p>`);
+  const o = await get("/api/sinyal-karnesi/ozet?gun=90");
+  const tablo = (ad, rows) => `<details class="kirilim"><summary>${ad} ›</summary><table><thead><tr><th class="l">${ad}</th><th>Ertesi gün</th><th>5 gün</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td class="l">${esc(r.ad)} <span class="muted">${r.toplam}</span></td><td>${yuzde(r.g1)}</td><td>${yuzde(r.g5)}</td></tr>`).join("")}</tbody></table></details>`;
+  $("ozet").innerHTML = `<h2>Ne kadar tuttu? <span class="tag">son 90 gün · ${o.toplam} sinyal</span></h2>
+    <div class="stats iki"><div class="stat"><span class="muted">Ertesi gün yön isabeti</span><b>${o.g1.isabet == null ? "—" : "%" + Math.round(o.g1.isabet * 100)}</b><span class="tag">${o.g1.n} ölçüm</span></div>
+      <div class="stat"><span class="muted">5 işlem günü sonra</span><b>${o.g5.isabet == null ? "—" : "%" + Math.round(o.g5.isabet * 100)}</b><span class="tag">${o.g5.n} ölçüm</span></div></div>
+    ${tablo("Haber türü", o.kategori)}${tablo("Model güveni", o.guven)}${tablo("Kaynak", o.kaynak)}`;
+}
+
+// ---------- Haber ayrıntısı: her hissenin gün gün yolu ----------
+async function haber(id) {
+  const h = await get("/api/sinyal-karnesi/haber/" + id);
+  $("baslik").textContent = "Haber sinyali";
+  $("alt").innerHTML = `<a href="/sinyaller">‹ Sinyal karnesi</a>`;
+  $("ana").innerHTML = `<section class="card"><div class="ust">${katPill(h.kategori, h.kategori_adi)} <span class="muted">${esc(h.kaynak)} · ${tarih(h.zaman)} ${String(h.zaman).slice(11, 16)}</span></div>
+      <h2 style="margin-top:6px"><a href="${esc(h.url)}" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:none">${esc(h.baslik)}</a></h2>
+      ${h.anlam ? `<p class="muted" style="margin:0">${esc(h.anlam)}</p>` : ""}</section>` +
+    h.sinyaller.map((x, i) => `<section class="card">
+      <div class="bolum-bas"><h2><span class="etki ${yc(x.yon)}"><b>${ok(x.yon)}</b> <a href="/sinyaller/hisse/${x.hisse}">${x.hisse}</a></span>
+        <span class="tag">güven: ${GUV[x.guven] || x.guven}</span></h2><span>${rozet("1g", x.g1)} ${rozet("5g", x.g5)}</span></div>
+      <p class="muted" style="margin:0 0 6px">${esc(x.gerekce)}</p>
+      ${x.yol.length > 1 ? `<div id="g${i}"></div><div class="legend"><span>Çizgi: ${x.hisse}'in BIST100'e göre kümülatif farkı (${tarih(x.ref)} kapanışından itibaren)</span></div>
+        <div class="wrap"><table class="gunluk"><thead><tr><th class="l">Gün</th><th>${x.hisse}</th><th>BIST100</th><th>Fark</th></tr></thead><tbody>
+        ${x.yol.slice(1).map(p => `<tr><td class="l">${p.gun}. gün <span class="muted">${kisa(p.tarih)}${p.kesin ? "" : " · geçici"}</span></td><td>${pct(p.getiri)}</td><td>${pct(p.endeks)}</td>
+          <td class="${x.yon * p.fark > 0 ? "pos" : "neg"}">${pts(p.fark, 1)}</td></tr>`).join("")}</tbody></table></div>`
+        : `<p class="bos">Fiyat henüz yok.</p>`}
+      ${x.cakisan.length ? `<div class="cakisan"><b>Aynı günlerde ${x.hisse} için başka sinyaller</b>
+        <ul>${x.cakisan.map(c => `<li><span class="${yc(c.yon)}">${ok(c.yon)}</span>${c.ters ? ' <span class="pill bad">ters yön</span>' : ""}
+          <a href="/sinyaller/haber/${c.haber_id}">${esc(c.baslik)}</a> <span class="muted">· ${once(c.zaman)}</span></li>`).join("")}</ul></div>` : ""}
+    </section>`).join("");
+  h.sinyaller.forEach((x, i) => { if (x.yol.length > 1) cizgi("g" + i, x.yol.map(p => ({x: p.tarih, y: p.fark})), {h: 170, sifir: true, yfmt: v => pts(v, 1),
+    tipf: p => `${tarih(p.x)}: fark <b>${pts(p.y, 1)}</b>`}); });
+}
+
+// ---------- Hisse ayrıntısı: tüm sinyaller ve fark serisi ----------
+async function hisse(kod) {
+  const h = await get("/api/sinyal-karnesi/hisse/" + encodeURIComponent(kod));
+  $("baslik").textContent = h.hisse + " · haber sinyalleri";
+  $("alt").innerHTML = `<a href="/sinyaller?gor=hisse">‹ Sinyal karnesi</a> · <a href="/hisse/${h.hisse}">Hisse sayfası ›</a>`;
+  const deger = d => { const p = h.seri.find(s => s.tarih === d); return p ? p.fark : null; };
+  $("ana").innerHTML = `<section class="card stats iki">
+      <div class="stat"><span class="muted">Sinyal</span><b>${h.ozet.n}</b><span class="tag">net yön ${h.ozet.net > 0 ? "▲" : h.ozet.net < 0 ? "▼" : "—"}</span></div>
+      <div class="stat"><span class="muted">5 günde tutan</span><b>${h.ozet.olculen_5g ? `${h.ozet.tuttu_5g}/${h.ozet.olculen_5g}` : "—"}</b><span class="tag">ölçülen sinyaller</span></div></section>
+    <section class="card"><h2>BIST100'e göre kümülatif fark</h2>
+      ${h.seri.length > 1 ? '<div id="seri"></div><div class="legend"><span><i style="background:var(--up)"></i>▲ olumlu sinyal</span><span><i style="background:var(--down)"></i>▼ olumsuz sinyal</span></div>' : '<p class="bos">Henüz fiyat verisi yok; kapanıştan sonra dolar.</p>'}</section>
+    <section class="card"><h2>Sinyaller</h2>${h.sinyaller.map(x => `<div class="olay">
+        <div class="olay-bas"><span class="etki ${yc(x.yon)}"><b>${ok(x.yon)}</b></span><a href="/sinyaller/haber/${x.haber_id}" style="color:var(--fg);text-decoration:none">${esc(x.baslik)}</a></div>
+        <div class="muted" style="font-size:13px;margin:4px 0">${esc(x.gerekce)} · ${GUV[x.guven] || ""} · ${once(x.zaman)}</div>
+        <div>${rozet("1g", x.g1)} ${rozet("5g", x.g5)}${x.cakisan.some(c => c.ters) ? ' <span class="pill bad">çakışan ters sinyal</span>' : x.cakisan.length ? ' <span class="pill">çakışan sinyal</span>' : ""}</div>
+      </div>`).join("") || '<p class="bos">Bu hisse için son 90 günde haber sinyali yok.</p>'}</section>`;
+  if (h.seri.length > 1) cizgi("seri", h.seri.map(p => ({x: p.tarih, y: p.fark})), {h: 220, sifir: true, yfmt: v => pts(v, 1),
+    isaretler: h.sinyaller.filter(x => x.ref && deger(x.ref) != null).map(x => ({x: x.ref, y: deger(x.ref), yukari: x.yon > 0,
+      tip: `${ok(x.yon)} ${esc(x.baslik)}<br>${DURUM[x.g5.durum !== "bekliyor" ? x.g5.durum : x.g1.durum][1]}`}))});
+}
+
+const hata = e => $("ana").innerHTML = `<p class="bos">Yüklenemedi: ${esc(e.message)}</p>`;
+if (yol[1] === "haber") haber(yol[2]).catch(hata);
+else if (yol[1] === "hisse") hisse(decodeURIComponent(yol[2])).catch(hata);
+else liste().catch(hata);
+</script>
+</body>
+</html>
